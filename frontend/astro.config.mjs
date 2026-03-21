@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
-import storyblok from "@storyblok/astro";
+import { storyblok } from "@storyblok/astro";
 import sitemap from "@astrojs/sitemap";
 
 const { STORYBLOCK_ACCESS_TOKEN } = loadEnv(process.env.NODE_ENV, process.cwd(), "");
@@ -8,6 +8,9 @@ const { STORYBLOCK_ACCESS_TOKEN } = loadEnv(process.env.NODE_ENV, process.cwd(),
 // https://astro.build/config
 export default defineConfig({
   site: "https://zelfplukken.nl",
+  image: {
+    domains: ["a.storyblok.com"],
+  },
   integrations: [
     sitemap(),
     storyblok({
