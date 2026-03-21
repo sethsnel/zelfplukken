@@ -3,13 +3,12 @@ import { loadEnv } from "vite";
 import { storyblok } from "@storyblok/astro";
 import sitemap from "@astrojs/sitemap";
 
-import cloudflare from "@astrojs/cloudflare";
-
 const { STORYBLOCK_ACCESS_TOKEN } = loadEnv(process.env.NODE_ENV, process.cwd(), "");
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://zelfplukken.nl",
+  output: "static",
 
   image: {
     domains: ["a.storyblok.com"],
@@ -30,6 +29,4 @@ export default defineConfig({
       },
     }),
   ],
-
-  adapter: cloudflare(),
 });
