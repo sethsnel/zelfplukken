@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v6.0.2
-      - uses: pnpm/action-setup@v5
+      - uses: pnpm/action-setup@v6
       - name: Get pnpm store directory
         shell: bash
         run: |
