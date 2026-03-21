@@ -1,36 +1,60 @@
 ---
-import { Image } from 'astro:assets';
+import { Image } from "astro:assets";
 import { storyblokEditable } from "@storyblok/astro";
 
 const { blok } = Astro.props;
-
-// console.info('Album');
-// console.info(blok);
 ---
 
-<div class="album" {...storyblokEditable(blok)}>
+<section class="album" {...storyblokEditable(blok)}>
   {
-    blok.afbeeldingen.map((afbeelding: any) => {
+    blok.afbeeldingen.map((afbeelding: any, index: number) => {
       return (
-        <Image src={afbeelding.filename + '/m/600x0'} alt={afbeelding.alt} width={600} inferSize={true} quality={100} />
-      )
+        <figure class:list={["album-item", { featured: index % 5 === 0 }]}>
+          <Image src={`${afbeelding.filename}/m/1200x0`} alt={afbeelding.alt || ""} width={1200} inferSize={true} quality={100} />
+        </figure>
+      );
     })
   }
-</div>
+</section>
 
 <style>
   .album {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    justify-items: center;
-    gap: 2rem;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
   }
-  .album img {
-    max-width: 100%;
+
+  .album-item {
+    grid-column: span 4;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: var(--soft-shadow);
   }
-  @media (max-width: 720px) {
-    .album {
-      grid-template-columns: 1fr;
+
+  .album-item.featured {
+    grid-column: span 8;
+  }
+
+  .album-item :global(img) {
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  @media (max-width: 900px) {
+    .album-item,
+    .album-item.featured {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .album-item,
+    .album-item.featured {
+      grid-column: span 12;
     }
   }
 </style>

@@ -1,13 +1,14 @@
 ---
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 import { useStoryblokApi } from "@storyblok/astro";
+import { STORYBLOK_VERSION } from "../lib/site-data";
 
 const storyblokApi = useStoryblokApi();
 
 const {
   data: { story },
 } = await storyblokApi.get("cdn/stories/index", {
-  version: "published",
+  version: STORYBLOK_VERSION,
 });
 
 ---

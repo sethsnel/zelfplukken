@@ -11,9 +11,7 @@ type MenuItem = {
 type Props = HTMLAttributes<"a"> & { item: MenuItem};
 
 const {
-  class: className,
   item: { href, bgColor, title, image },
-  ...props
 } = Astro.props;
 
 // console.info(href);

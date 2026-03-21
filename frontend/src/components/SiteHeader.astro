@@ -1,0 +1,271 @@
+---
+const { siteData, currentSlug = "index" } = Astro.props;
+
+const brandUtilities = siteData.utilityLinks ?? [];
+const navGroups = siteData.navGroups ?? [];
+---
+
+<header class="site-header">
+  <div class="top-bar">
+    <a class="brand" href="/">
+      <span class="brand-kicker">Van Reeuwijk</span>
+      <span class="brand-title">Zelfplukken.nl</span>
+    </a>
+
+    <p class="season-message">{siteData.headerMessage}</p>
+
+    <nav class="utility-nav" aria-label="Snelle links">
+      {
+        brandUtilities.map((item: any) => (
+          <a href={item.href} class:list={[{ active: item.slug === currentSlug }]}>
+            {item.title}
+          </a>
+        ))
+      }
+    </nav>
+
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <div class="mobile-nav-panel">
+        {
+          navGroups.map((group: any) => (
+            <section>
+              <p>{group.title}</p>
+              <ul>
+                {
+                  group.links.map((item: any) => (
+                    <li>
+                      <a href={item.href} class:list={[{ active: item.slug === currentSlug }]}>{item.title}</a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </details>
+  </div>
+
+  <nav class="grouped-nav" aria-label="Hoofdnavigatie">
+    {
+      navGroups.map((group: any) => (
+        <section>
+          <p>{group.title}</p>
+          <div class="group-links">
+            {
+              group.links.map((item: any) => (
+                <a href={item.href} class:list={[{ active: item.slug === currentSlug }]}>{item.title}</a>
+              ))
+            }
+          </div>
+        </section>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(var(--creme), 0.98), rgba(var(--creme), 0.9));
+    border-bottom: 1px solid rgba(var(--green), 0.16);
+    box-shadow: 0 12px 32px rgba(var(--green), 0.08);
+  }
+
+  .top-bar,
+  .grouped-nav {
+    width: min(1180px, calc(100vw - 2rem));
+    margin: 0 auto;
+  }
+
+  .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.95rem 0;
+  }
+
+  .brand {
+    display: inline-grid;
+    gap: 0.1rem;
+    text-decoration: none;
+    color: rgb(var(--black));
+  }
+
+  .brand-kicker {
+    font-family: "Cochin", serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .brand-title {
+    font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem);
+    font-weight: 800;
+  }
+
+  .season-message {
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: rgba(var(--green), 0.08);
+    color: rgba(var(--gray-dark), 0.95);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .utility-nav {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .utility-nav a,
+  .group-links a,
+  .mobile-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    color: rgb(var(--black));
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .utility-nav a:hover,
+  .group-links a:hover,
+  .mobile-nav a:hover,
+  .utility-nav a.active,
+  .group-links a.active,
+  .mobile-nav a.active {
+    background: rgba(var(--green), 0.12);
+    color: rgb(var(--green));
+  }
+
+  .grouped-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0 0 1rem;
+  }
+
+  .grouped-nav section,
+  .mobile-nav-panel section {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .grouped-nav p,
+  .mobile-nav-panel p {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(var(--gray-dark), 0.65);
+  }
+
+  .group-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .mobile-nav {
+    display: none;
+  }
+
+  .mobile-nav summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: rgb(var(--green));
+    color: rgb(var(--creme));
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .mobile-nav summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-nav-panel {
+    position: absolute;
+    right: 1rem;
+    top: calc(100% - 0.25rem);
+    width: min(28rem, calc(100vw - 2rem));
+    display: grid;
+    gap: 1rem;
+    padding: 1.2rem;
+    border-radius: 24px;
+    background: rgba(var(--creme), 0.98);
+    box-shadow: var(--card-shadow-strong);
+  }
+
+  .mobile-nav-panel ul {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 980px) {
+    .top-bar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand mobile"
+        "message message";
+      padding: 0.85rem 0;
+    }
+
+    .brand {
+      grid-area: brand;
+    }
+
+    .season-message {
+      grid-area: message;
+      text-align: left;
+    }
+
+    .utility-nav,
+    .grouped-nav {
+      display: none;
+    }
+
+    .mobile-nav {
+      grid-area: mobile;
+      position: relative;
+      display: block;
+      justify-self: end;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .top-bar,
+    .grouped-nav {
+      width: min(1180px, calc(100vw - 1.25rem));
+    }
+
+    .season-message {
+      padding: 0.8rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.92rem;
+    }
+  }
+</style>

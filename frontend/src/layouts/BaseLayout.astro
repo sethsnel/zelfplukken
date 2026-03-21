@@ -1,85 +1,81 @@
 ---
-import { Image } from "astro:assets"
-import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro"
-import { useStoryblokApi } from "@storyblok/astro"
-import BaseHead from "../components/BaseHead.astro"
-import Footer from "../components/Footer.astro"
+import BaseHead from "../components/BaseHead.astro";
+import Footer from "../components/Footer.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 
-const storyblokApi = useStoryblokApi()
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  siteData: any;
+  currentSlug?: string;
+  pageClass?: string;
+}
 
 const {
-  data: { story: headerContent }
-} = await storyblokApi.get("cdn/stories/website-header", {
-  version: "published"
-})
-
-const { pathname } = Astro.url
-const showHeaderImg = pathname === "/" && headerContent.content.header_foto.filename
-const { title, description } = Astro.props
+  title,
+  description,
+  image,
+  siteData,
+  currentSlug = "index",
+  pageClass = "",
+} = Astro.props;
 ---
 
-<html lang='en'>
+<html lang="nl">
   <head>
-    <BaseHead title={title} description={description} />
-    <style>
-      main {
-        width: calc(100% - 2em);
-        max-width: 100%;
-        margin: 0;
-      }
-      .home-link {
-        display: block;
-        width: min(350px, 20vw);
-        height: min(350px, 20vw);
-        position: absolute;
-        top: 5rem;
-        left: 2rem;
-      }
-      .home-link img {
-        width: 100%;
-        height: auto;
-      }
-      @media (max-width: 720px) {
-        .home-link {
-          display: block;
-          width: 200px;
-          height: 200px;
-          position: absolute;
-          top: 0.5rem;
-
-          margin-left: auto;
-          margin-right: auto;
-          left: 0;
-          right: 0;
-        }
-      }
-    </style>
+    <BaseHead title={title} description={description} image={image} />
   </head>
 
-  <body>
-    {
-      showHeaderImg && (
-        <div class='background-image-container'>
-          <Image
-            class='background-image'
-            src={`${headerContent.content.header_foto.filename}/m/`}
-            title='banner'
-            alt='banner'
-            inferSize={true}
-            quality={100}
-          />
-        </div>
-      )
-    }
-    <a href='/' class='home-link'>
-      <Image src='/images/van-reeuwijk-logo.png' title='home' alt='home' width={350} height={350} quality={100} />
-    </a>
-    <StoryblokComponent blok={headerContent.content} />
-    <main>
-      <article>
+  <body class:list={["site-body", pageClass]}>
+    <a class="skip-link" href="#main-content">Ga naar de inhoud</a>
+    <div class="site-frame">
+      <SiteHeader siteData={siteData} currentSlug={currentSlug} />
+      <main id="main-content" class="main-content">
         <slot />
-      </article>
-    </main>
-    <Footer />
+      </main>
+      <Footer siteData={siteData} />
+    </div>
   </body>
 </html>
+
+<style>
+  .site-body {
+    min-height: 100vh;
+  }
+
+  .site-frame {
+    min-height: 100vh;
+  }
+
+  .main-content {
+    width: min(1180px, calc(100vw - 2rem));
+    margin: 0 auto;
+    padding-top: clamp(1.4rem, 3vw, 2.5rem);
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 50;
+    transform: translateY(-160%);
+    padding: 0.75rem 1rem;
+    border-radius: 999px;
+    background: rgb(var(--green));
+    color: rgb(var(--creme));
+    text-decoration: none;
+    transition: transform 160ms ease;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    .main-content {
+      width: min(1180px, calc(100vw - 1.25rem));
+      padding-top: 1rem;
+    }
+  }
+</style>

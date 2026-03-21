@@ -1,15 +1,18 @@
 ---
 import { useStoryblokApi } from "@storyblok/astro";
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import { STORYBLOK_VERSION } from "../lib/site-data";
 
 export async function getStaticPaths() {
   const storyblokApi = useStoryblokApi();
+  const excludedSlugs = new Set(["index", "website-header"]);
 
   const { data: { stories } } = await storyblokApi.get("cdn/stories", {
-    version: "published",
+    version: STORYBLOK_VERSION,
+    per_page: 100,
   });
 
-  return stories.map((story: any) => ({
+  return stories.filter((story: any) => !excludedSlugs.has(story.full_slug)).map((story: any) => ({
     params: { slug: story.slug },
     props: story,
   }));

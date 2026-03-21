@@ -1,49 +1,186 @@
 ---
-const today = new Date()
+const { siteData } = Astro.props;
+
+const contactSections = siteData.contactSections ?? [];
+const utilityLinks = siteData.utilityLinks ?? [];
+const experienceLinks = siteData.navGroups?.find((group: any) => group.id === "experience")?.links ?? [];
 ---
 
-<footer>
-  <div class='socials'>
-    <a href='https://www.facebook.com/FruitAndFlowers' target='_blank'>
-      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' width='50px' height='50px'>
-        <path
-          d='M 21.125 0 L 4.875 0 C 2.183594 0 0 2.183594 0 4.875 L 0 21.125 C 0 23.816406 2.183594 26 4.875 26 L 21.125 26 C 23.816406 26 26 23.816406 26 21.125 L 26 4.875 C 26 2.183594 23.816406 0 21.125 0 Z M 20.464844 14.003906 L 18.03125 14.003906 L 18.03125 23.007813 L 13.96875 23.007813 L 13.96875 14.003906 L 12.390625 14.003906 L 12.390625 10.96875 L 13.96875 10.96875 L 13.96875 9.035156 C 13.96875 6.503906 15.019531 5 18.007813 5 L 21.03125 5 L 21.03125 8.023438 L 19.273438 8.023438 C 18.113281 8.023438 18.035156 8.453125 18.035156 9.265625 L 18.03125 10.96875 L 20.796875 10.96875 Z'
-        >
-        </path>
-      </svg>
-    </a>
-    <a href='https://www.instagram.com/zelfplukken/' target='_blank'>
-      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64px' height='64px'>
-        <path
-          d='M 21.580078 7 C 13.541078 7 7 13.544938 7 21.585938 L 7 42.417969 C 7 50.457969 13.544938 57 21.585938 57 L 42.417969 57 C 50.457969 57 57 50.455062 57 42.414062 L 57 21.580078 C 57 13.541078 50.455062 7 42.414062 7 L 21.580078 7 z M 47 15 C 48.104 15 49 15.896 49 17 C 49 18.104 48.104 19 47 19 C 45.896 19 45 18.104 45 17 C 45 15.896 45.896 15 47 15 z M 32 19 C 39.17 19 45 24.83 45 32 C 45 39.17 39.169 45 32 45 C 24.83 45 19 39.169 19 32 C 19 24.831 24.83 19 32 19 z M 32 23 C 27.029 23 23 27.029 23 32 C 23 36.971 27.029 41 32 41 C 36.971 41 41 36.971 41 32 C 41 27.029 36.971 23 32 23 z'
-        >
-        </path>
-      </svg>
-    </a>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <section class="footer-brand">
+      <p class="eyebrow">Van Reeuwijk Fruit & Flowers</p>
+      <h2>Welkom bij Van Reeuwijk!</h2>
+      <p class="summary">{siteData.headerMessage}</p>
+      <div class="socials">
+        <a href="https://www.facebook.com/FruitAndFlowers" target="_blank" rel="noreferrer">Facebook</a>
+        <a href="https://www.instagram.com/zelfplukken/" target="_blank" rel="noreferrer">Instagram</a>
+      </div>
+    </section>
+
+    <section class="footer-links">
+      <p class="eyebrow">Snel naar</p>
+      <div class="link-list">
+        {
+          utilityLinks.map((item: any) => (
+            <a href={item.href}>{item.title}</a>
+          ))
+        }
+      </div>
+      <div class="link-list">
+        {
+          experienceLinks.map((item: any) => (
+            <a href={item.href}>{item.title}</a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="footer-contact">
+      <p class="eyebrow">Praktisch</p>
+      {
+        contactSections.map((section: any) => (
+          <div class="contact-block">
+            {section.title && <h3>{section.title}</h3>}
+            {
+              section.lines.map((line: string) => (
+                <p>{line}</p>
+              ))
+            }
+          </div>
+        ))
+      }
+    </section>
   </div>
-  <div class='branding'>
-    &copy;
-    <span class='brand'>Van Reeuwijk</span>
-    <span class='brand-sub'>Fruit & Flowers</span>
+
+  <div class="footer-bottom">
+    <p>&copy; Van Reeuwijk Fruit & Flowers</p>
+    <a href="/rss.xml">RSS</a>
   </div>
 </footer>
+
 <style>
-  footer {
-    padding: 2em 1em 4em 1em;
-    text-align: center;
-    font-size: 32px;
+  .site-footer {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding: clamp(2.4rem, 4vw, 3.5rem) 0 1.25rem;
+    background:
+      radial-gradient(circle at top left, rgba(var(--green), 0.12), transparent 32%),
+      linear-gradient(180deg, rgba(var(--green), 0.08), rgba(var(--green), 0.02));
+    border-top: 1px solid rgba(var(--green), 0.18);
   }
-  .socials {
+
+  .footer-inner,
+  .footer-bottom {
+    width: min(1180px, calc(100vw - 2rem));
+    margin: 0 auto;
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr 1fr;
+    gap: 1.5rem;
+  }
+
+  section {
+    padding: 1.4rem;
+    border-radius: 28px;
+    background: rgba(var(--creme), 0.72);
+    box-shadow: var(--soft-shadow);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.8rem;
+    color: rgb(var(--green));
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    max-width: 14ch;
+    font-size: clamp(1.7rem, 1.3rem + 1vw, 2.5rem);
+    text-wrap: balance;
+  }
+
+  .summary {
+    margin-top: 1rem;
+    max-width: 36ch;
+    color: rgba(var(--gray-dark), 0.82);
+  }
+
+  .socials,
+  .link-list {
     display: flex;
-    justify-content: center;
-    gap: 0.25em;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1rem;
+  }
+
+  .socials a,
+  .link-list a,
+  .footer-bottom a {
+    display: inline-flex;
     align-items: center;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(var(--green), 0.09);
+    color: rgb(var(--black));
+    text-decoration: none;
   }
-  .brand {
-    font-family: "Cochin";
-    letter-spacing: 0.15rem;
+
+  .contact-block {
+    display: grid;
+    gap: 0.4rem;
   }
-  .brand-sub {
-    font-family: "Annabelle";
+
+  .contact-block + .contact-block {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(var(--green), 0.12);
+  }
+
+  .contact-block h3 {
+    font-size: 1rem;
+  }
+
+  .contact-block p {
+    color: rgba(var(--gray-dark), 0.82);
+    line-height: 1.5;
+  }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.4rem;
+    color: rgba(var(--gray-dark), 0.72);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 980px) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-inner,
+    .footer-bottom {
+      width: min(1180px, calc(100vw - 1.25rem));
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 </style>

@@ -1,24 +1,166 @@
 ---
-import { Image } from 'astro:assets';
+import { Image } from "astro:assets";
+import { useStoryblokApi } from "@storyblok/astro";
+
+import PageCard from "../components/PageCard.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { buildSiteData, SITE_TITLE, STORYBLOK_VERSION } from "../lib/site-data";
+
+const storyblokApi = useStoryblokApi();
+const { data } = await storyblokApi.get("cdn/stories", {
+  version: STORYBLOK_VERSION,
+  per_page: 100,
+  sort_by: "position:asc",
+});
+
+const siteData = buildSiteData(data?.stories || []);
+const relatedLinks = ["openingstijden-contact", "faciliteiten", "zelfplukken"]
+  .map((slug) => siteData.pageLookup[slug])
+  .filter(Boolean);
 ---
 
-<BaseLayout title="Zelfplukken.nl" description="Zelfplukken - Vers, gezond en erg lekker">
-  <div class="container">
-    <Image src="/images/plattegrond.webp" title="Plattegrond van zelfplukken" alt="Plattegrond van zelfplukken" width={720} height={1280} quality={100} />
-  </div>
+<BaseLayout
+  title={`Plattegrond | ${SITE_TITLE}`}
+  description="Bekijk de plattegrond van de pluktuin en vind snel je weg."
+  image="/images/plattegrond.webp"
+  siteData={siteData}
+  currentSlug="plattegrond"
+  pageClass="map-page"
+>
+  <article class="map-shell">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>Bezoek</span>
+      <strong>Plattegrond</strong>
+    </nav>
+
+    <section class="map-header">
+      <p class="eyebrow">Plattegrond</p>
+      <h1>Plattegrond</h1>
+      <p>Vind snel je weg op het erf en in de pluktuin.</p>
+    </section>
+
+    <section class="map-frame">
+      <Image
+        src="/images/plattegrond.webp"
+        title="Plattegrond van zelfplukken"
+        alt="Plattegrond van zelfplukken"
+        width={720}
+        height={1280}
+        quality={100}
+      />
+    </section>
+
+    <section class="related-section">
+      <div class="section-heading">
+        <p class="eyebrow">Verder kijken</p>
+        <h2>Handige pagina&apos;s voor je bezoek.</h2>
+      </div>
+
+      <div class="related-grid">
+        {
+          relatedLinks.map((item: any) => (
+            <PageCard
+              href={item.href}
+              title={item.title}
+              description={item.description}
+              image={item.image}
+              accent={item.accent}
+              compact={true}
+            />
+          ))
+        }
+      </div>
+    </section>
+  </article>
 </BaseLayout>
 
 <style>
-  .container {
-    max-width: 1024px;
+  .map-shell,
+  .related-section {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    color: rgba(var(--gray-dark), 0.72);
+    font-size: 0.95rem;
+  }
+
+  .breadcrumbs a::after,
+  .breadcrumbs span::after {
+    content: "/";
+    margin-left: 0.6rem;
+    color: rgba(var(--gray-dark), 0.42);
+  }
+
+  .map-header,
+  .map-frame {
+    padding: clamp(1.3rem, 3vw, 2rem);
+    border-radius: 30px;
+    background: rgba(var(--creme), 0.78);
+    box-shadow: var(--soft-shadow);
+  }
+
+  .map-header {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: rgb(var(--green));
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 1.9rem + 1.8vw, 4rem);
+  }
+
+  h2 {
+    font-size: clamp(1.7rem, 1.4rem + 0.9vw, 2.2rem);
+  }
+
+  .map-frame :global(img) {
+    display: block;
+    width: min(100%, 920px);
+    height: auto;
     margin: 0 auto;
   }
 
-  img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
+  .section-heading {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

@@ -2,31 +2,53 @@
 import { renderRichText, storyblokEditable } from "@storyblok/astro";
 
 const { blok } = Astro.props;
-//console.info(blok)
 const subTitleContent = renderRichText(blok.sub_titel);
-//console.info(subTitleContent)
 ---
 
-<div {...storyblokEditable(blok)} class="headline">
-  <h2>{blok.titel}</h2>
-  <Fragment set:html={subTitleContent} />
-</div>
+<section {...storyblokEditable(blok)} class="headline">
+  <p class="eyebrow">Pagina</p>
+  <h1>{blok.titel}</h1>
+  <div class="intro-copy">
+    <Fragment set:html={subTitleContent} />
+  </div>
+</section>
 
 <style>
   .headline {
-    position: relative;
-    text-align: center;
-    text-wrap: balance;
-    z-index: 1;
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+    border-radius: 34px;
+    background:
+      radial-gradient(circle at top left, rgba(var(--green), 0.18), transparent 35%),
+      linear-gradient(180deg, rgba(var(--creme), 0.96), rgba(var(--creme), 0.8));
+    box-shadow: var(--card-shadow-strong);
   }
-  .headline h2::after {
-    content: "";
-    display: block;
-    background-color: #000;
 
-    margin: 0 auto;
-    width: 75px;
-    height: 6px;
-    border-radius: 10px;
+  .eyebrow {
+    margin: 0;
+    color: rgb(var(--green));
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 12ch;
+    font-size: clamp(2.4rem, 1.8rem + 2vw, 4.4rem);
+    text-wrap: balance;
+  }
+
+  .intro-copy {
+    max-width: 56ch;
+    font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.22rem);
+    line-height: 1.65;
+    color: rgba(var(--gray-dark), 0.88);
+  }
+
+  .intro-copy :global(p) {
+    margin: 0;
   }
 </style>

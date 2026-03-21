@@ -1,27 +1,341 @@
 ---
-import { storyblokEditable } from "@storyblok/astro";
-import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import { storyblokEditable, useStoryblokApi } from "@storyblok/astro";
 
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Menu from "../layouts/Menu.astro";
+import PageCard from "../components/PageCard.astro";
+import { buildSiteData, SITE_DESCRIPTION, SITE_TITLE, STORYBLOK_VERSION } from "../lib/site-data";
 
+const storyblokApi = useStoryblokApi();
+const { data } = await storyblokApi.get("cdn/stories", {
+  version: STORYBLOK_VERSION,
+  per_page: 100,
+  sort_by: "position:asc",
+});
+
+const siteData = buildSiteData(data?.stories || []);
+const visitGroup = siteData.navGroups.find((group: any) => group.id === "visit");
+const aboutGroup = siteData.navGroups.find((group: any) => group.id === "about");
+const heroImages = siteData.pageCards.filter((card: any) => card.image).slice(0, 3);
 const { blok } = Astro.props;
-// console.info(blok.menu)
 ---
 
-<BaseLayout title="Zelfplukken.nl" description="Zelfplukken - Vers, gezond en erg lekker">
-  <Menu>
-    {
-      blok.menu?.map((blok: any) => {
-        return <StoryblokComponent blok={blok} />;
-      })
-    }
-  </Menu>
+<BaseLayout
+  title={SITE_TITLE}
+  description={siteData.headerMessage || SITE_DESCRIPTION}
+  image={siteData.headerImage || "/images/van-reeuwijk-logo.png"}
+  siteData={siteData}
+  currentSlug="index"
+  pageClass="home-page"
+>
+  <div class="home-shell" {...storyblokEditable(blok)}>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Welkom bij Van Reeuwijk</p>
+        <h1>Welkom bij Van Reeuwijk!</h1>
+        <p class="lead">{siteData.headerMessage || SITE_DESCRIPTION}</p>
+
+        <div class="hero-actions">
+          {
+            siteData.featuredCards.map((card: any) => (
+              <a href={card.href}>{card.title}</a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="hero-gallery">
+        {
+          heroImages.map((card: any, index: number) => (
+            <article class:list={["hero-frame", `frame-${index + 1}`]}>
+              <img src={card.image} alt="" loading="lazy" />
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-header">
+        <p class="eyebrow">Snel naar</p>
+        <h2>De belangrijkste pagina&apos;s meteen in beeld.</h2>
+      </div>
+
+      <div class="featured-grid">
+        {
+          siteData.featuredCards.map((card: any) => (
+            <PageCard
+              href={card.href}
+              title={card.title}
+              description={card.description}
+              image={card.image}
+              accent={card.accent}
+            />
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="visit-strip">
+      <div class="section-header">
+        <p class="eyebrow">Plan je bezoek</p>
+        <h2>Praktische informatie staat nu dichter bij de start van de route.</h2>
+      </div>
+
+      <div class="visit-grid">
+        {
+          visitGroup?.links.map((item: any) => (
+            <PageCard
+              href={item.href}
+              title={item.title}
+              description={item.summary}
+              image={item.image}
+              accent={item.accent}
+              compact={true}
+            />
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="discover-section">
+      <div class="section-header">
+        <p class="eyebrow">Ontdek meer</p>
+        <h2>Van pluktuin tot terras: elke pagina krijgt meer context en een duidelijkere vervolgroute.</h2>
+      </div>
+
+      <div class="discover-grid">
+        {
+          siteData.discoverCards.map((card: any) => (
+            <PageCard
+              href={card.href}
+              title={card.title}
+              description={card.summary}
+              image={card.image}
+              accent={card.accent}
+              compact={true}
+            />
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="home-summary">
+      <div class="summary-card">
+        <p class="eyebrow">Meer informatie</p>
+        <h2>Blijf eenvoudig bewegen tussen praktische info, verhalen en inspiratie.</h2>
+        <div class="summary-links">
+          {
+            aboutGroup?.links.map((item: any) => (
+              <a href={item.href}>{item.title}</a>
+            ))
+          }
+          {
+            siteData.utilityLinks.map((item: any) => (
+              <a href={item.href}>{item.title}</a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .container {
-    max-width: 1024px;
-    margin: 0 auto;
+  .home-shell {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    padding-bottom: 1rem;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    padding: clamp(1.2rem, 2vw, 1.5rem);
+    border-radius: 36px;
+    background:
+      radial-gradient(circle at top left, rgba(var(--green), 0.18), transparent 34%),
+      linear-gradient(140deg, rgba(var(--creme), 0.96), rgba(var(--creme), 0.72));
+    box-shadow: var(--card-shadow-strong);
+    overflow: hidden;
+  }
+
+  .section-block,
+  .visit-strip,
+  .discover-section,
+  .home-summary {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .hero-copy {
+    display: grid;
+    gap: 1rem;
+    align-content: center;
+    padding: clamp(1rem, 2vw, 1.6rem);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: rgb(var(--green));
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 2rem + 3vw, 5.2rem);
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 1.4rem + 1.2vw, 3rem);
+  }
+
+  .lead {
+    margin: 0;
+    max-width: 42ch;
+    font-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.3rem);
+    line-height: 1.65;
+  }
+
+  .hero-actions,
+  .summary-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-actions a,
+  .summary-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.9rem;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: rgba(var(--green), 0.1);
+    color: rgb(var(--black));
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .hero-gallery {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1rem;
+    min-height: 100%;
+  }
+
+  .hero-frame {
+    overflow: hidden;
+    border-radius: 28px;
+    background: rgba(var(--creme), 0.9);
+    box-shadow: var(--soft-shadow);
+  }
+
+  .frame-1 {
+    grid-row: span 2;
+    min-height: 420px;
+  }
+
+  .frame-2,
+  .frame-3 {
+    min-height: 200px;
+  }
+
+  .hero-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  .section-header {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .section-header h2 {
+    max-width: 18ch;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .visit-grid,
+  .discover-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .summary-card {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+    border-radius: 32px;
+    background:
+      linear-gradient(135deg, rgba(var(--green), 0.12), rgba(var(--creme), 0.92)),
+      rgba(var(--creme), 0.85);
+    box-shadow: var(--soft-shadow);
+  }
+
+  @media (max-width: 1100px) {
+    .featured-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .visit-grid,
+    .discover-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-gallery {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .frame-1,
+    .frame-2,
+    .frame-3 {
+      grid-row: auto;
+      min-height: 220px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .featured-grid,
+    .visit-grid,
+    .discover-grid,
+    .hero-gallery {
+      grid-template-columns: 1fr;
+    }
+
+    .frame-1,
+    .frame-2,
+    .frame-3 {
+      min-height: 240px;
+    }
+
+    .hero,
+    .summary-card {
+      border-radius: 28px;
+    }
   }
 </style>

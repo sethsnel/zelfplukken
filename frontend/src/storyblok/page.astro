@@ -1,27 +1,290 @@
 ---
-import { storyblokEditable } from "@storyblok/astro";
+import { storyblokEditable, useStoryblokApi } from "@storyblok/astro";
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageCard from "../components/PageCard.astro";
+import {
+  buildSiteData,
+  extractCurrentSlug,
+  getStoryDescription,
+  getStoryTitle,
+  SITE_TITLE,
+  STORYBLOK_VERSION,
+} from "../lib/site-data";
+import { slugify } from "../lib/rich-text";
 
 const { blok } = Astro.props;
-// console.info('Page');
-// console.info(blok);
+const storyblokApi = useStoryblokApi();
+const { data } = await storyblokApi.get("cdn/stories", {
+  version: STORYBLOK_VERSION,
+  per_page: 100,
+  sort_by: "position:asc",
+});
+
+const siteData = buildSiteData(data?.stories || []);
+const currentSlug = extractCurrentSlug(Astro.url.pathname);
+const currentPage = siteData.pageLookup[currentSlug];
+const currentGroup = siteData.groupBySlug[currentSlug];
+const bodyBlocks = blok.body || [];
+const headerBlock = bodyBlocks.find((item: any) => item.component === "pagina_header");
+const contentBlocks = bodyBlocks.filter((item: any) => item.component !== "pagina_header");
+const relatedLinks = (currentGroup?.links || []).filter((item: any) => item.slug !== currentSlug).slice(0, 3);
+const utilityLinks = siteData.utilityLinks.filter((item: any) => item.slug !== currentSlug).slice(0, 2);
+const sectionIndex = (currentPage?.sections || []).map((title: string) => ({
+  title,
+  id: slugify(title),
+}));
+const contactSections = currentSlug === "openingstijden-contact" ? siteData.contactSections : [];
 ---
 
-<BaseLayout title="Zelfplukken.nl" description="Zelfplukken - Vers, gezond en erg lekker">
-  <div class="container" {...storyblokEditable(blok)}>
+<BaseLayout
+  title={`${getStoryTitle({ content: blok })} | ${SITE_TITLE}`}
+  description={getStoryDescription({ content: blok })}
+  image={currentPage?.image || siteData.headerImage || "/images/van-reeuwijk-logo.png"}
+  siteData={siteData}
+  currentSlug={currentSlug}
+  pageClass="content-page"
+>
+  <article class="page-shell" {...storyblokEditable(blok)}>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      {currentGroup && <span>{currentGroup.title}</span>}
+      <strong>{currentPage?.title || getStoryTitle({ content: blok })}</strong>
+    </nav>
+
+    {headerBlock && <StoryblokComponent blok={headerBlock} />}
+
+    <section class="page-actions">
+      <div class="action-copy">
+        <p class="eyebrow">{currentGroup?.title || "Pagina"}</p>
+        <p>
+          {currentPage?.summary || getStoryDescription({ content: blok })}
+        </p>
+      </div>
+
+      <div class="action-links">
+        {
+          utilityLinks.map((item: any) => (
+            <a href={item.href}>{item.title}</a>
+          ))
+        }
+      </div>
+    </section>
+
     {
-      blok.body?.map((blok: any) => {
-        return <StoryblokComponent blok={blok} />;
-      })
+      sectionIndex.length > 2 && (
+        <section class="page-index">
+          <p class="eyebrow">Overzicht</p>
+          <div class="index-links">
+            {
+              sectionIndex.map((item: any) => (
+                <a href={`#${item.id}`}>{item.title}</a>
+              ))
+            }
+          </div>
+        </section>
+      )
     }
-  </div>
+
+    {
+      contactSections.length > 0 && (
+        <section class="contact-overview">
+          {
+            contactSections.map((section: any) => (
+              <article>
+                {section.title && <h2>{section.title}</h2>}
+                {
+                  section.lines.map((line: string) => (
+                    <p>{line}</p>
+                  ))
+                }
+              </article>
+            ))
+          }
+        </section>
+      )
+    }
+
+    <div class="story-flow">
+      {
+        contentBlocks.map((item: any) => {
+          return <StoryblokComponent blok={item} />;
+        })
+      }
+    </div>
+
+    {
+      relatedLinks.length > 0 && (
+        <section class="related-section">
+          <div class="section-heading">
+            <p class="eyebrow">Verder kijken</p>
+            <h2>Pagina&apos;s die hier goed op aansluiten.</h2>
+          </div>
+
+          <div class="related-grid">
+            {
+              relatedLinks.map((item: any) => (
+                <PageCard
+                  href={item.href}
+                  title={item.title}
+                  description={item.description}
+                  image={item.image}
+                  accent={item.accent}
+                  compact={true}
+                />
+              ))
+            }
+          </div>
+        </section>
+      )
+    }
+  </article>
 </BaseLayout>
 
 <style>
-  .container {
-    max-width: 1024px;
-    margin: 0 auto;
+  .page-shell {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    color: rgba(var(--gray-dark), 0.72);
+    font-size: 0.95rem;
+  }
+
+  .breadcrumbs a,
+  .breadcrumbs span,
+  .breadcrumbs strong {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .breadcrumbs a::after,
+  .breadcrumbs span::after {
+    content: "/";
+    margin-left: 0.6rem;
+    color: rgba(var(--gray-dark), 0.42);
+  }
+
+  .page-actions,
+  .page-index,
+  .contact-overview article {
+    border-radius: 28px;
+    background: rgba(var(--creme), 0.8);
+    box-shadow: var(--soft-shadow);
+  }
+
+  .page-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) auto;
+    gap: 1.2rem;
+    align-items: center;
+    padding: 1.2rem 1.4rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.55rem;
+    color: rgb(var(--green));
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .action-copy p:last-child {
+    margin: 0;
+    max-width: 52ch;
+    color: rgba(var(--gray-dark), 0.86);
+  }
+
+  .action-links,
+  .index-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .action-links a,
+  .index-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.65rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(var(--green), 0.1);
+    color: rgb(var(--black));
+    text-decoration: none;
+  }
+
+  .page-index {
+    padding: 1.15rem 1.3rem;
+  }
+
+  .contact-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .contact-overview article {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1.25rem;
+  }
+
+  .contact-overview h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.25rem;
+  }
+
+  .contact-overview p {
+    margin: 0;
+    color: rgba(var(--gray-dark), 0.84);
+  }
+
+  .story-flow,
+  .related-section {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .section-heading {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: clamp(1.65rem, 1.4rem + 0.8vw, 2.2rem);
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .page-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

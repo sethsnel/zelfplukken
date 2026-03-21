@@ -19,7 +19,11 @@
   --link-hover: #0c190b;
   --red: 204, 18, 22;
   --box-shadow: 0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%), 0 16px 32px rgba(var(--gray), 33%);
+  --soft-shadow: 0 16px 40px rgba(var(--green), 0.08);
+  --card-shadow-strong: 0 24px 48px rgba(var(--green), 0.12);
+  --page-gutter: min(1180px, calc(100vw - 2rem));
 }
+
 @font-face {
   font-family: "Annabelle";
   src: url("/fonts/annabelle-jf-regular.ttf") format("truetype");
@@ -27,6 +31,7 @@
   font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: "Avenir";
   src: url("/fonts/avenir-regular.ttf") format("truetype");
@@ -34,6 +39,7 @@
   font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: "Avenir";
   src: url("/fonts/avenir-black.ttf") format("truetype");
@@ -41,6 +47,7 @@
   font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: "Cochin";
   src: url("/fonts/cochin-regular.otf") format("opentype");
@@ -48,6 +55,11 @@
   font-style: normal;
   font-display: swap;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: "Avenir", sans-serif;
   margin: 0;
@@ -58,125 +70,113 @@ body {
   color: rgb(var(--gray-dark));
   font-size: 20px;
   line-height: 1.7;
-  background-color: rgb(var(--creme));
+  background:
+    radial-gradient(circle at top left, rgba(var(--green), 0.12), transparent 24%),
+    radial-gradient(circle at top right, rgba(var(--red), 0.08), transparent 26%),
+    linear-gradient(180deg, rgba(var(--creme), 1), rgba(var(--creme), 0.96));
 }
-.background-image {
-  top:0;
-  position: absolute;
-  width: 100%;
-  height: 380px;
-  border-radius: 0;
-  z-index: -1;
-  object-fit: cover;
-}
-.background-image-container::before {
-  content: '';
-  z-index: 0;
-  top: 0;
-  width: 100%;
-  height: 380px;
-  display: block;
-  position: absolute;
-  background: linear-gradient(0deg, rgba(var(--creme), 50%) 0%, rgba(0, 0, 0, 0) 50%);
-}
+
 main {
-  width: 720px;
-  max-width: calc(100% - 2em);
-  margin: auto;
-  padding: 1em;
+  padding-bottom: 1rem;
 }
+
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.5rem;
   color: rgb(var(--black));
-  line-height: 1.2;
+  line-height: 1.1;
 }
+
 h1 {
   font-size: 3.052em;
 }
+
 h2 {
   font-size: 2.441em;
 }
+
 h3 {
   font-size: 1.953em;
 }
+
 h4 {
   font-size: 1.563em;
 }
+
 h5 {
   font-size: 1.25em;
 }
+
 strong,
 b {
   font-weight: 700;
 }
+
 a {
   color: var(--link);
 }
+
 a:hover {
   color: var(--link-hover);
 }
+
 p {
-  margin-bottom: 1em;
+  margin: 0 0 1em;
 }
-.prose p {
-  margin-bottom: 2em;
+
+textarea,
+input,
+button {
+  font: inherit;
 }
-textarea {
-  width: 100%;
-  font-size: 16px;
-}
-input {
-  font-size: 16px;
-}
+
 table {
   width: 100%;
 }
+
 img {
   height: auto;
   border-radius: 8px;
 }
+
 code {
   padding: 2px 5px;
   background-color: rgb(var(--gray-light));
   border-radius: 2px;
 }
+
 pre {
   padding: 1.5em;
   border-radius: 8px;
 }
+
 pre > code {
   all: unset;
 }
+
 blockquote {
   border-left: 4px solid var(--accent);
   padding: 0 0 0 20px;
-  margin: 0px;
+  margin: 0;
   font-size: 1.333em;
 }
+
 hr {
   border: none;
-  border-top: 1px solid rgb(var(--gray-light));
+  border-top: 1px solid rgba(var(--green), 0.16);
 }
-@media (max-width: 720px) {
-  body {
-    font-size: 18px;
-  }
-  main {
-    padding: 1em;
-  }
-  .background-image {
-    width: 100%;
-    height: 60%;
-  }
-  .background-image-container::before {
-    width: 100%;
-    height: 60%;
-  }
+
+::selection {
+  background: rgba(var(--green), 0.2);
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--red));
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -187,12 +187,13 @@ hr {
   height: 1px;
   width: 1px;
   overflow: hidden;
-  /* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
   clip: rect(1px 1px 1px 1px);
-  /* maybe deprecated but we need to support legacy browsers */
-  clip: rect(1px, 1px, 1px, 1px);
-  /* modern browsers, clip-path works inwards from each corner */
   clip-path: inset(50%);
-  /* added line to stop words getting smushed together (as they go onto seperate lines and some screen readers do not understand line feeds as a space */
   white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 18px;
+  }
 }
